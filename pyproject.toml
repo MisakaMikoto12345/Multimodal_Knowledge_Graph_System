@@ -1,0 +1,67 @@
+[project]
+name = "graphiti-multimodal"
+version = "0.2.0"
+description = "Multimodal Knowledge Graph System powered by Graphiti"
+requires-python = ">=3.10"
+dependencies = [
+    # Core framework
+    "graphiti-core>=0.28.0",
+
+    # API
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "python-multipart>=0.0.9",
+
+    # LLM & AI
+    "openai>=1.50.0",
+    "httpx>=0.27.0",
+
+    # Multimodal processing
+    "pymupdf>=1.24.0",
+    "pdfplumber>=0.11.0",
+    "python-docx>=1.1.0",
+    "Pillow>=10.0.0",
+    "pydub>=0.25.1",
+
+    # Web crawling
+    "tavily-python>=0.5.0",
+    "trafilatura>=1.12.0",
+
+    # Frontend
+    "streamlit>=1.38.0",
+    "pyvis>=0.3.2",
+
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+
+    # Schema / Ontology persistence
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+local-whisper = ["faster-whisper>=1.0.0"]
+video = ["opencv-python>=4.10.0"]
+crawl4ai = ["crawl4ai>=0.4.0"]
+production = ["celery>=5.4.0", "redis>=5.0.0"]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

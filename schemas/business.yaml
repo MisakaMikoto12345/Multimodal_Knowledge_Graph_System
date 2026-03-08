@@ -1,0 +1,98 @@
+name: business
+version: 1.0.0
+description: 商业领域本体，包含人物和公司
+entity_types:
+  Person:
+    name: Person
+    display_name: 人物
+    description: 人物实体，包括企业高管、投资人等
+    parent_type: null
+    properties:
+      name:
+        data_type: str
+        required: true
+        unique: false
+        cardinality: one
+        default: null
+        description: 姓名
+      title:
+        data_type: str
+        required: false
+        unique: false
+        cardinality: one
+        default: null
+        description: 职位头衔
+    aliases:
+    - 人
+    - 人员
+    - 人士
+    created_at: '2026-03-08T10:01:35.454029Z'
+    updated_at: '2026-03-08T10:01:35.454029Z'
+  Company:
+    name: Company
+    display_name: 公司
+    description: 公司/企业实体
+    parent_type: null
+    properties:
+      name:
+        data_type: str
+        required: true
+        unique: false
+        cardinality: one
+        default: null
+        description: 公司名称
+      industry:
+        data_type: str
+        required: false
+        unique: false
+        cardinality: one
+        default: null
+        description: 所属行业
+    aliases:
+    - 企业
+    - 公司
+    - 机构
+    created_at: '2026-03-08T10:02:14.385816Z'
+    updated_at: '2026-03-08T10:02:14.385816Z'
+edge_types:
+  works_at:
+    name: works_at
+    display_name: 任职于
+    description: 人物在公司任职
+    source_entity_types:
+    - Person
+    target_entity_types:
+    - Company
+    properties: {}
+    aliases:
+    - 就职于
+    - 供职于
+    cardinality: many-to-many
+    created_at: '2026-03-08T10:03:13.299658Z'
+    updated_at: '2026-03-08T10:03:13.299658Z'
+  ' invested_in':
+    name: ' invested_in'
+    display_name: 投资
+    description: 公司对公司的投资关系
+    source_entity_types:
+    - Company
+    target_entity_types:
+    - Company
+    properties: {}
+    aliases:
+    - 就职于
+    - 供职于
+    cardinality: many-to-many
+    created_at: '2026-03-08T10:03:48.934567Z'
+    updated_at: '2026-03-08T10:03:48.934567Z'
+synonym_map:
+  人: Person
+  人员: Person
+  人士: Person
+  企业: Company
+  公司: Company
+  机构: Company
+  就职于: ' invested_in'
+  供职于: ' invested_in'
+created_at: '2026-03-08T10:00:14.902872Z'
+updated_at: '2026-03-08T10:03:48.934567Z'

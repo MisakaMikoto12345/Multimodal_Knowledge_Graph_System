@@ -1,0 +1,53 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables (contain secrets)
+.env
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# mypy / pytype
+.mypy_cache/
+.pytype/
+
+# Uploads (runtime data)
+uploads/
+
+# Lock files (optional: uncomment to ignore)
+# uv.lock
+
+# Neo4j data (Docker volumes)
+neo4j_data/
+
+# Cache
+cache.db*
