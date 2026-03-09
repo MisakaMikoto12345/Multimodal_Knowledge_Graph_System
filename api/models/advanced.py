@@ -79,6 +79,10 @@ class AlignRequest(BaseModel):
     group_ids: list[str]
     similarity_threshold: float = 0.85
     max_candidates: int = 50
+    writeback: bool = False
+    writeback_dry_run: bool = True
+    writeback_min_confidence: float = 0.9
+    require_llm_verified: bool = True
 
 
 # --- Scheduler ---

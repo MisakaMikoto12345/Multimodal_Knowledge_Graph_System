@@ -157,7 +157,17 @@ async def align_entities(req: AlignRequest):
         req.group_ids, similarity_threshold=req.similarity_threshold,
         max_candidates=req.max_candidates,
     )
-    return {"proposals": proposals, "count": len(proposals)}
+
+    writeback = None
+    if req.writeback:
+        writeback = await aligner.apply_alignment_proposals(
+            proposals,
+            min_confidence=req.writeback_min_confidence,
+            require_llm_verified=req.require_llm_verified,
+            dry_run=req.writeback_dry_run,
+        )
+
+    return {"proposals": proposals, "count": len(proposals), "writeback": writeback}
 
 
 @router.post("/entity/multilingual-aliases")

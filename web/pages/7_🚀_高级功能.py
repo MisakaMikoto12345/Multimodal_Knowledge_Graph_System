@@ -259,6 +259,12 @@ def render():
         elif entity_mode == "跨源对齐":
             align_groups = st.text_input("Group IDs（逗号分隔）", key="align_groups")
             threshold = st.slider("相似度阈值", 0.5, 1.0, 0.85, key="align_thresh")
+            st.markdown("**写回策略（可选）**")
+            writeback = st.checkbox("对齐后写回 SAME_AS_CANDIDATE 关系", value=False, key="align_writeback")
+            writeback_dry = st.checkbox("写回 Dry Run（仅预估）", value=True, key="align_writeback_dry")
+            min_conf = st.slider("写回最小置信度", 0.5, 1.0, 0.9, key="align_writeback_conf")
+            require_verified = st.checkbox("仅写回 LLM 校验通过项", value=True, key="align_require_verified")
+
             gids = [g.strip() for g in align_groups.split(",") if g.strip()]
             if st.button("开始对齐", type="primary", key="btn_align") and gids:
                 with st.spinner("正在跨源对齐..."):
@@ -266,12 +272,25 @@ def render():
                         with httpx.Client(timeout=120.0, trust_env=False) as client:
                             resp = client.post(
                                 f"{API_BASE}/advanced/entity/align",
-                                json={"group_ids": gids, "similarity_threshold": threshold},
+                                json={
+                                    "group_ids": gids,
+                                    "similarity_threshold": threshold,
+                                    "writeback": writeback,
+                                    "writeback_dry_run": writeback_dry,
+                                    "writeback_min_confidence": min_conf,
+                                    "require_llm_verified": require_verified,
+                                },
                             )
                             resp.raise_for_status()
                             data = resp.json()
                         proposals = data.get("proposals", [])
                         st.info(f"发现 {len(proposals)} 组对齐候选")
+                        wb = data.get("writeback")
+                        if wb is not None:
+                            st.success(
+                                f"写回结果: selected={wb.get('selected', 0)}, "
+                                f"written={wb.get('written', 0)}, dry_run={wb.get('dry_run', True)}"
+                            )
                         for p in proposals:
                             st.write(
                                 f"- **{p.get('source_name', '')}** ({p.get('source_group', '')}) "

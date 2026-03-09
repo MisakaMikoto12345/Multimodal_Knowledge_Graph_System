@@ -358,3 +358,44 @@ class QualityChecker:
             **params,
         )
         return records[0]["cnt"] if records else 0
+
+    async def fix_missing_summaries(self, group_ids: list[str] | None = None, dry_run: bool = True) -> int:
+        """Generate simple summaries for entities that do not have one."""
+        driver = self.graphiti.driver
+        gid_clause = "AND n.group_id IN $group_ids" if group_ids else ""
+        params: dict[str, Any] = {"group_ids": group_ids} if group_ids else {}
+
+        if dry_run:
+            records, _, _ = await driver.execute_query(
+                f"""
+                MATCH (n:Entity)
+                WHERE (n.summary IS NULL OR trim(n.summary) = '')
+                {gid_clause}
+                RETURN count(n) AS cnt
+                """,
+                **params,
+                routing_="r",
+            )
+            return records[0]["cnt"] if records else 0
+
+        records, _, _ = await driver.execute_query(
+            f"""
+            MATCH (n:Entity)
+            WHERE (n.summary IS NULL OR trim(n.summary) = '')
+            {gid_clause}
+            OPTIONAL MATCH (n)-[e:RELATES_TO]-(m:Entity)
+            WITH n, collect(coalesce(e.fact, ''))[..3] AS facts
+            WITH n,
+                 CASE
+                   WHEN size([f IN facts WHERE trim(f) <> '']) > 0
+                   THEN 'Auto summary: ' + reduce(txt = '', f IN [x IN facts WHERE trim(x) <> ''] | txt + CASE WHEN txt = '' THEN '' ELSE '；' END + f)
+                   ELSE 'Auto summary: 无可用关系事实，待补充。'
+                 END AS generated_summary
+            SET n.summary = generated_summary,
+                n.summary_auto_generated = true,
+                n.summary_updated_at = datetime()
+            RETURN count(n) AS cnt
+            """,
+            **params,
+        )
+        return records[0]["cnt"] if records else 0
