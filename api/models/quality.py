@@ -36,3 +36,8 @@ class QualityReportResponse(BaseModel):
 class FixOrphansRequest(BaseModel):
     group_ids: list[str] | None = None
     dry_run: bool = True
+
+
+class FixSummariesRequest(BaseModel):
+    group_ids: list[str] | None = None
+    dry_run: bool = True

@@ -6,6 +6,7 @@ from fastapi import APIRouter
 
 from api.deps import get_quality_checker
 from api.models.quality import (
+    FixSummariesRequest,
     FixOrphansRequest,
     QualityCheckRequest,
     QualityIssueResponse,
@@ -53,4 +54,15 @@ async def fix_orphans(req: FixOrphansRequest):
         "dry_run": req.dry_run,
         "affected_count": count,
         "message": f"{'Would affect' if req.dry_run else 'Deleted'} {count} orphan nodes",
+    }
+
+
+@router.post("/fix-summaries")
+async def fix_missing_summaries(req: FixSummariesRequest):
+    checker = await get_quality_checker()
+    count = await checker.fix_missing_summaries(group_ids=req.group_ids, dry_run=req.dry_run)
+    return {
+        "dry_run": req.dry_run,
+        "affected_count": count,
+        "message": f"{'Would affect' if req.dry_run else 'Updated'} {count} entity summaries",
     }

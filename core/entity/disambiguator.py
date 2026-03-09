@@ -243,6 +243,70 @@ class EntityAligner:
 
         return proposals
 
+
+    async def apply_alignment_proposals(
+        self,
+        proposals: list[dict[str, Any]],
+        *,
+        min_confidence: float = 0.90,
+        require_llm_verified: bool = True,
+        dry_run: bool = True,
+    ) -> dict[str, Any]:
+        """Safely write back high-confidence alignment proposals.
+
+        Instead of destructive merges, this method writes :SAME_AS_CANDIDATE links
+        so proposals can be audited and reviewed later.
+        """
+        filtered: list[dict[str, Any]] = []
+        for p in proposals:
+            conf = float(p.get("confidence", 0.0) or 0.0)
+            if conf < min_confidence:
+                continue
+            if require_llm_verified and not p.get("llm_verified", False):
+                continue
+            if not p.get("source_uuid") or not p.get("target_uuid"):
+                continue
+            filtered.append(p)
+
+        if dry_run:
+            return {
+                "selected": len(filtered),
+                "written": 0,
+                "dry_run": True,
+            }
+
+        written = 0
+        for p in filtered:
+            try:
+                await self.graphiti.driver.execute_query(
+                    """
+                    MATCH (a:Entity {uuid: $source_uuid}), (b:Entity {uuid: $target_uuid})
+                    MERGE (a)-[r:SAME_AS_CANDIDATE]->(b)
+                    ON CREATE SET r.uuid = randomUUID(),
+                                  r.confidence = $confidence,
+                                  r.reason = $reason,
+                                  r.llm_verified = $llm_verified,
+                                  r.created_at = datetime()
+                    ON MATCH SET  r.confidence = $confidence,
+                                  r.reason = $reason,
+                                  r.llm_verified = $llm_verified,
+                                  r.updated_at = datetime()
+                    """,
+                    source_uuid=p.get("source_uuid"),
+                    target_uuid=p.get("target_uuid"),
+                    confidence=float(p.get("confidence", 0.0) or 0.0),
+                    reason=p.get("reason", ""),
+                    llm_verified=bool(p.get("llm_verified", False)),
+                )
+                written += 1
+            except Exception as e:
+                logger.warning("Failed to write alignment proposal: %s", e)
+
+        return {
+            "selected": len(filtered),
+            "written": written,
+            "dry_run": False,
+        }
     async def _llm_verify_alignments(
         self, proposals: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
